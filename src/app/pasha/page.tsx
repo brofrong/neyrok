@@ -8,13 +8,13 @@ export default function PashaPage() {
       <h1 className="mt-3 font-heading text-4xl">Один запрос — категория и себестоимость</h1>
       <p className="mt-3 max-w-3xl text-muted-foreground">
         По каждой нейронке: категория, что считается одним запросом и себестоимость этого запроса в рублях.
-        У картинок и видео стрелка раскрывает цены по разрешению — таблица дополняется строками под моделью.
+        У картинок и видео нажмите на строку целиком — таблица дополнится ценами по разрешению.
       </p>
 
       <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Hint title="Текст" text={`1 запрос = ${PASHA_USAGE.textIn} вход + ${PASHA_USAGE.textOut} выход`} />
-        <Hint title="Картинка" text="1 генерация = 1 запрос. Стрелка: 0.5K / 1K / 2K / 4K" />
-        <Hint title="Видео" text={`${PASHA_USAGE.videoSeconds} секунд. Стрелка: 480p, 720p, 1080p, 4K, звук`} />
+        <Hint title="Картинка" text="1 генерация = 1 запрос. Нажмите строку: 0.5K / 1K / 2K / 4K" />
+        <Hint title="Видео" text={`${PASHA_USAGE.videoSeconds} секунд. Нажмите строку: 480p, 720p, 1080p, 4K, звук`} />
         <Hint title="Музыка" text="1,5 минуты или 1 готовый трек" />
       </dl>
 

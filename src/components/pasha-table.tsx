@@ -169,19 +169,24 @@ function QuoteRows({
 
   return (
     <Fragment>
-      <TableRow className={cn(expanded && "border-b-0 bg-muted/30")}>
+      <TableRow
+        onClick={expandable ? onToggle : undefined}
+        className={cn(
+          expanded && "border-b-0 bg-muted/30",
+          expandable && "cursor-pointer",
+        )}
+      >
         <TableCell className="w-8 pr-0">
           {expandable ? (
             <button
               type="button"
-              onClick={onToggle}
               aria-expanded={expanded}
               aria-label={
                 expanded
                   ? `Скрыть разрешения ${row.model.name}`
                   : `Показать разрешения ${row.model.name}`
               }
-              className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="flex size-7 items-center justify-center rounded-md text-muted-foreground"
             >
               <ChevronRight className={cn("size-4 transition-transform", expanded && "rotate-90")} />
             </button>
@@ -190,7 +195,11 @@ function QuoteRows({
         <TableCell className="text-muted-foreground">{CAT_LABEL[row.model.category]}</TableCell>
         <TableCell>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/catalog/${row.model.id}`} className="font-medium hover:text-primary">
+            <Link
+              href={`/catalog/${row.model.id}`}
+              className="font-medium hover:text-primary"
+              onClick={(event) => event.stopPropagation()}
+            >
               {row.model.name}
             </Link>
             {expandable ? (
