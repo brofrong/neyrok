@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ModelCard } from "@/components/model-card";
 import { Input } from "@/components/ui/input";
 import { CATEGORIES, MODELS } from "@/data/models";
 import type { Category, Tier } from "@/data/types";
 import { cn } from "@/lib/utils";
+
+const CAT_IDS = CATEGORIES.map((item) => item.id);
 
 const TIERS: { id: Tier | "all"; label: string }[] = [
   { id: "all", label: "Все слоты" },
@@ -15,10 +18,30 @@ const TIERS: { id: Tier | "all"; label: string }[] = [
   { id: "flagship", label: "Флагман" },
 ];
 
-export function CatalogBrowser({ initialCategory }: { initialCategory?: Category }) {
+export function CatalogBrowser() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const catParam = searchParams.get("cat");
+  const categoryFromUrl: Category | "all" =
+    catParam && CAT_IDS.includes(catParam as Category) ? (catParam as Category) : "all";
+
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<Category | "all">(initialCategory ?? "all");
+  const [category, setCategory] = useState<Category | "all">(categoryFromUrl);
   const [tier, setTier] = useState<Tier | "all">("all");
+
+  useEffect(() => {
+    setCategory(categoryFromUrl);
+  }, [categoryFromUrl]);
+
+  function selectCategory(next: Category | "all") {
+    setCategory(next);
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "all") params.delete("cat");
+    else params.set("cat", next);
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -41,14 +64,14 @@ export function CatalogBrowser({ initialCategory }: { initialCategory?: Category
           className="h-11 text-base"
         />
         <div className="flex flex-wrap gap-2">
-          <Chip active={category === "all"} onClick={() => setCategory("all")}>
+          <Chip active={category === "all"} onClick={() => selectCategory("all")}>
             Все
           </Chip>
           {CATEGORIES.map((item) => (
             <Chip
               key={item.id}
               active={category === item.id}
-              onClick={() => setCategory(item.id)}
+              onClick={() => selectCategory(item.id)}
             >
               {item.title}
             </Chip>

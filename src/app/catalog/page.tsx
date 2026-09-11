@@ -1,16 +1,7 @@
 import { CatalogBrowser } from "@/components/catalog-browser";
-import type { Category } from "@/data/types";
+import { Suspense } from "react";
 
-const CATS: Category[] = ["text", "image", "video", "audio", "music"];
-
-export default async function CatalogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ cat?: string }>;
-}) {
-  const { cat } = await searchParams;
-  const initial = CATS.includes(cat as Category) ? (cat as Category) : undefined;
-
+export default function CatalogPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <p className="text-sm uppercase tracking-[0.2em] text-primary">Каталог</p>
@@ -20,7 +11,9 @@ export default async function CatalogPage({
         Цена показана в токенах витрины: 1 токен = 2,5 ₽.
       </p>
       <div className="mt-8">
-        <CatalogBrowser initialCategory={initial} />
+        <Suspense fallback={<p className="text-sm text-muted-foreground">Загружаем каталог…</p>}>
+          <CatalogBrowser />
+        </Suspense>
       </div>
     </div>
   );

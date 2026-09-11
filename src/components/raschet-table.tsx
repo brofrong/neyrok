@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -134,9 +135,9 @@ export function RaschetTable() {
                     <TableCell className="text-muted-foreground">{CAT_LABEL[model.category]}</TableCell>
                     <TableCell className="max-w-[220px] text-muted-foreground">{model.analog}</TableCell>
                     <TableCell>
-                      <a href={`/catalog/${model.id}`} className="font-medium hover:text-primary">
+                      <Link href={`/catalog/${model.id}`} className="font-medium hover:text-primary">
                         {model.name}
-                      </a>
+                      </Link>
                     </TableCell>
                     <TableCell>{model.unitLabel}</TableCell>
                     <TableCell className="text-right tabular-nums">{formatUsd(model.costUsd)}</TableCell>

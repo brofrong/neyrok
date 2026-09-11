@@ -13,7 +13,7 @@
 
 Цены на сентябрь 2026: OpenRouter (видео), официальные API (картинки, ElevenLabs, OpenAI) и российский ритейл GPTunneL там, где он ближе к GPTM.
 
-## Запуск
+## Локальный запуск
 
 ```bash
 npm install
@@ -22,12 +22,23 @@ npm run dev -- --port 4317
 
 Откройте [http://127.0.0.1:4317](http://127.0.0.1:4317).
 
-Продакшен:
+Статическая сборка (как на GitHub Pages):
 
 ```bash
 npm run build
-npm start -- --port 4317
+npx --yes serve out
 ```
+
+## GitHub Pages
+
+Сайт собирается Action `.github/workflows/pages.yml` при каждом пуше в `main`.
+
+1. Создайте публичный репозиторий и запушьте `main`.
+2. GitHub → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. Дождитесь зелёного workflow **Deploy GitHub Pages**.
+4. Сайт откроется как `https://<user>.github.io/<repo>/`.
+
+Если репозиторий называется `username.github.io`, сайт будет в корне домена, без префикса.
 
 ## Как считали цену
 
