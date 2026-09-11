@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -13,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CATEGORIES } from "@/data/models";
-import { CAT_LABEL, pashaQuotes, type PashaCategory } from "@/lib/pasha";
+import { CAT_LABEL, pashaQuotes, type PashaCategory, type PashaQuote } from "@/lib/pasha";
 import { formatRubPrecise } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ const PASHA_CATEGORIES = CATEGORIES.filter((item) => item.id !== "audio");
 export function PashaTable() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<PashaCategory | "all">("all");
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
   const quotes = useMemo(() => pashaQuotes(), []);
 
   const rows = useMemo(() => {
@@ -29,25 +31,57 @@ export function PashaTable() {
     return quotes.filter((row) => {
       if (category !== "all" && row.model.category !== category) return false;
       if (!q) return true;
-      return `${row.model.name} ${row.model.analog} ${row.request}`.toLowerCase().includes(q);
+      const hay = [
+        row.model.name,
+        row.model.analog,
+        row.request,
+        row.volume,
+        ...row.options.flatMap((opt) => [opt.label, opt.volume]),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
     });
   }, [category, query, quotes]);
+
+  function toggle(id: string) {
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   function downloadCsv() {
     const header = [
       "Категория",
       "Новая нейронка",
+      "Разрешение / формат",
       "Один запрос",
       "Длина / объём",
       "Себестоимость ₽",
     ];
-    const body = quotes.map((row) => [
-      CAT_LABEL[row.model.category],
-      row.model.name,
-      row.request,
-      row.volume,
-      row.costRub.toFixed(3),
-    ]);
+    const body = quotes.flatMap((row) => {
+      const parent = [
+        CAT_LABEL[row.model.category],
+        row.model.name,
+        "",
+        row.request,
+        row.volume,
+        row.costRub.toFixed(3),
+      ];
+      if (row.options.length === 0) return [parent];
+      const children = row.options.map((opt) => [
+        CAT_LABEL[row.model.category],
+        row.model.name,
+        opt.label,
+        opt.request,
+        opt.volume,
+        opt.costRub.toFixed(3),
+      ]);
+      return [parent, ...children];
+    });
     const csv = [header, ...body]
       .map((line) => line.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
       .join("\n");
@@ -66,7 +100,7 @@ export function PashaTable() {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Модель или тип запроса"
+          placeholder="Модель, разрешение или тип запроса"
           className="md:max-w-sm"
         />
         <div className="flex flex-wrap gap-2">
@@ -97,6 +131,7 @@ export function PashaTable() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-8 pr-0" />
                 <TableHead>Категория</TableHead>
                 <TableHead>Новая нейронка</TableHead>
                 <TableHead>Один запрос</TableHead>
@@ -106,27 +141,101 @@ export function PashaTable() {
             </TableHeader>
             <TableBody>
               {rows.map((row) => (
-                <TableRow key={row.model.id}>
-                  <TableCell className="text-muted-foreground">
-                    {CAT_LABEL[row.model.category]}
-                  </TableCell>
-                  <TableCell>
-                    <Link href={`/catalog/${row.model.id}`} className="font-medium hover:text-primary">
-                      {row.model.name}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{row.request}</TableCell>
-                  <TableCell className="max-w-[280px] whitespace-normal text-muted-foreground">
-                    {row.volume}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">{formatRubPrecise(row.costRub)}</TableCell>
-                </TableRow>
+                <QuoteRows
+                  key={row.model.id}
+                  row={row}
+                  expanded={open.has(row.model.id)}
+                  onToggle={() => toggle(row.model.id)}
+                />
               ))}
             </TableBody>
           </Table>
         </div>
       )}
     </div>
+  );
+}
+
+function QuoteRows({
+  row,
+  expanded,
+  onToggle,
+}: {
+  row: PashaQuote;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
+  const expandable = row.options.length > 0;
+
+  return (
+    <Fragment>
+      <TableRow className={cn(expanded && "border-b-0 bg-muted/30")}>
+        <TableCell className="w-8 pr-0">
+          {expandable ? (
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-expanded={expanded}
+              aria-label={
+                expanded
+                  ? `Скрыть разрешения ${row.model.name}`
+                  : `Показать разрешения ${row.model.name}`
+              }
+              className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <ChevronRight className={cn("size-4 transition-transform", expanded && "rotate-90")} />
+            </button>
+          ) : null}
+        </TableCell>
+        <TableCell className="text-muted-foreground">{CAT_LABEL[row.model.category]}</TableCell>
+        <TableCell>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/catalog/${row.model.id}`} className="font-medium hover:text-primary">
+              {row.model.name}
+            </Link>
+            {expandable ? (
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+                разрешения
+              </span>
+            ) : null}
+          </div>
+        </TableCell>
+        <TableCell>{row.request}</TableCell>
+        <TableCell className="max-w-[280px] whitespace-normal text-muted-foreground">
+          {row.volume}
+        </TableCell>
+        <TableCell className="text-right tabular-nums">{formatRubPrecise(row.costRub)}</TableCell>
+      </TableRow>
+      {expanded
+        ? row.options.map((opt, index) => (
+            <TableRow
+              key={`${row.model.id}-${opt.id}`}
+              className={cn(
+                "bg-muted/25 hover:bg-muted/40",
+                index === row.options.length - 1 ? "border-b" : "border-b-0",
+              )}
+            >
+              <TableCell className="w-8 pr-0" />
+              <TableCell className="text-muted-foreground/70">
+                <span className="sr-only">{CAT_LABEL[row.model.category]}</span>
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center gap-2 pl-2 text-sm">
+                  <span className="text-muted-foreground" aria-hidden>
+                    ↳
+                  </span>
+                  <span className="font-medium">{opt.label}</span>
+                </div>
+              </TableCell>
+              <TableCell className="text-muted-foreground">{opt.request}</TableCell>
+              <TableCell className="max-w-[280px] whitespace-normal text-muted-foreground">
+                {opt.volume}
+              </TableCell>
+              <TableCell className="text-right tabular-nums">{formatRubPrecise(opt.costRub)}</TableCell>
+            </TableRow>
+          ))
+        : null}
+    </Fragment>
   );
 }
 

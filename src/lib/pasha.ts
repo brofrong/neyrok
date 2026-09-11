@@ -19,6 +19,24 @@ export const CAT_LABEL: Record<PashaCategory, string> = {
   music: "Музыка",
 };
 
+export type PashaOption = {
+  id: string;
+  label: string;
+  request: string;
+  volume: string;
+  costUsd: number;
+  costRub: number;
+};
+
+export type PashaQuote = {
+  model: Model & { category: PashaCategory };
+  request: string;
+  volume: string;
+  costUsd: number;
+  costRub: number;
+  options: PashaOption[];
+};
+
 function videoVariant(model: Model) {
   const billing = model.billing;
   if (billing.kind !== "per_second") return null;
@@ -31,13 +49,9 @@ function videoVariant(model: Model) {
   );
 }
 
-export type PashaQuote = {
-  model: Model & { category: PashaCategory };
-  request: string;
-  volume: string;
-  costUsd: number;
-  costRub: number;
-};
+function toRub(costUsd: number) {
+  return costUsd * USD_RUB;
+}
 
 export function pashaQuote(model: Model & { category: PashaCategory }): PashaQuote {
   const billing = model.billing;
@@ -56,18 +70,45 @@ export function pashaQuote(model: Model & { category: PashaCategory }): PashaQuo
   if (billing.kind === "per_second") {
     const variant = videoVariant(model)!;
     const seconds = PASHA_USAGE.videoSeconds;
+    const options =
+      billing.variants.length > 1
+        ? billing.variants.map((item) => ({
+            id: item.id,
+            label: item.label,
+            request: `видео ${seconds} сек`,
+            volume: `${seconds} сек · ${item.label}`,
+            costUsd: item.usdPerSec * seconds,
+            costRub: toRub(item.usdPerSec * seconds),
+          }))
+        : [];
     return finish(model, {
       request: `видео ${seconds} сек`,
       volume: `${seconds} сек · ${variant.label}`,
       costUsd: variant.usdPerSec * seconds,
+      options,
     });
   }
 
   if (billing.kind === "per_item" && model.category === "image") {
+    const variants = billing.variants ?? [];
+    const def = variants.find((item) => item.id === "1k") ?? variants[0];
+    const costUsd = def?.usd ?? billing.usd;
+    const options =
+      variants.length > 1
+        ? variants.map((item) => ({
+            id: item.id,
+            label: item.label,
+            request: "1 картинка",
+            volume: item.detail ? `${item.label} · ${item.detail}` : item.label,
+            costUsd: item.usd,
+            costRub: toRub(item.usd),
+          }))
+        : [];
     return finish(model, {
       request: "1 картинка",
-      volume: "1 генерация",
-      costUsd: billing.usd,
+      volume: def ? `${def.label}${def.detail ? ` · ${def.detail}` : ""}` : "1 генерация",
+      costUsd,
+      options,
     });
   }
 
@@ -97,14 +138,20 @@ export function pashaQuote(model: Model & { category: PashaCategory }): PashaQuo
 
 function finish(
   model: Model & { category: PashaCategory },
-  part: { request: string; volume: string; costUsd: number },
+  part: {
+    request: string;
+    volume: string;
+    costUsd: number;
+    options?: PashaOption[];
+  },
 ): PashaQuote {
   return {
     model,
     request: part.request,
     volume: part.volume,
     costUsd: part.costUsd,
-    costRub: part.costUsd * USD_RUB,
+    costRub: toRub(part.costUsd),
+    options: part.options ?? [],
   };
 }
 

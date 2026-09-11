@@ -186,7 +186,17 @@ export const MODELS: Model[] = [
     analogWhy: "Дешёвая картинка «на поток»: сторис, черновики, A/B превью.",
     blurb: "Самый доступный актуальный Flux. Качество выше старого Schnell, цена того же порядка.",
     unitLabel: "изображение",
-    billing: { kind: "per_item", usd: 0.015, rub: 3, itemLabel: "картинка ~1K" },
+    billing: {
+      kind: "per_item",
+      usd: 0.015,
+      rub: 3,
+      itemLabel: "картинка ~1K",
+      variants: [
+        { id: "1k", label: "1K", usd: 0.015, rub: 3, detail: "1024² · ~1 MP" },
+        { id: "2k", label: "2K", usd: 0.021, rub: 4, detail: "2048² · ~4 MP, +$0.002/MP" },
+        { id: "4k", label: "4K", usd: 0.045, rub: 9, detail: "4096² · ~16 MP, +$0.002/MP" },
+      ],
+    },
     typical: typicalFromRub(3, "1 картинка"),
     costUsd: 0.015,
     retailRub: 3,
@@ -204,7 +214,17 @@ export const MODELS: Model[] = [
     analogWhy: "Средний Flux, которым в старом прайсе закрывали «нормальную картинку за 5–8 ₽».",
     blurb: "Рабочая коммерческая генерация: витрины, карточки товара, посты. 6 ₽ — как у GPTunneL.",
     unitLabel: "изображение",
-    billing: { kind: "per_item", usd: 0.03, rub: 6, itemLabel: "картинка" },
+    billing: {
+      kind: "per_item",
+      usd: 0.03,
+      rub: 6,
+      itemLabel: "картинка 1K",
+      variants: [
+        { id: "1k", label: "1K", usd: 0.03, rub: 6, detail: "~1 MP" },
+        { id: "2mp", label: "~1.4K", usd: 0.045, rub: 9, detail: "2 MP" },
+        { id: "2k", label: "2K", usd: 0.075, rub: 15, detail: "4 MP" },
+      ],
+    },
     typical: typicalFromRub(6, "1 картинка"),
     costUsd: 0.03,
     retailRub: 6,
@@ -222,7 +242,17 @@ export const MODELS: Model[] = [
     analogWhy: "Премиум-фотореализм без подписки Midjourney. Старый Max/Kontext жил в этом же поясе.",
     blurb: "Флагман Flux: свет, продукт, референсы. Дороже Pro, дешевле GPT Image 2 High.",
     unitLabel: "изображение",
-    billing: { kind: "per_item", usd: 0.07, rub: 14, itemLabel: "картинка 1 MP" },
+    billing: {
+      kind: "per_item",
+      usd: 0.07,
+      rub: 14,
+      itemLabel: "картинка 1K",
+      variants: [
+        { id: "1k", label: "1K", usd: 0.07, rub: 14, detail: "~1 MP" },
+        { id: "2mp", label: "~1.4K", usd: 0.1, rub: 21, detail: "2 MP" },
+        { id: "2k", label: "2K", usd: 0.16, rub: 33, detail: "4 MP" },
+      ],
+    },
     typical: typicalFromRub(14, "1 картинка"),
     costUsd: 0.07,
     retailRub: 14,
@@ -240,7 +270,18 @@ export const MODELS: Model[] = [
     analogWhy: "Быстрая Google-картинка. В Элюменте этот слот уже называли Nano Banana.",
     blurb: "Gemini 3.1 Flash Image. Дешёвые генерации и правки, русский текст в кадре держит лучше Imagen 3.",
     unitLabel: "изображение",
-    billing: { kind: "per_item", usd: 0.02, rub: 4, itemLabel: "картинка" },
+    billing: {
+      kind: "per_item",
+      usd: 0.02,
+      rub: 4,
+      itemLabel: "картинка 1K",
+      variants: [
+        { id: "0.5k", label: "0.5K", usd: 0.013, rub: 3, detail: "512², OpenRouter-шкала" },
+        { id: "1k", label: "1K", usd: 0.02, rub: 4, detail: "1024²" },
+        { id: "2k", label: "2K", usd: 0.03, rub: 6, detail: "2048²" },
+        { id: "4k", label: "4K", usd: 0.045, rub: 9, detail: "4096²" },
+      ],
+    },
     typical: typicalFromRub(4, "1 картинка"),
     costUsd: 0.02,
     retailRub: 4,
@@ -258,7 +299,17 @@ export const MODELS: Model[] = [
     analogWhy: "Слот «Google, но красиво». Раньше Imagen 3, сейчас Gemini 3 Pro Image.",
     blurb: "Более аккуратная композиция и инструкции, чем у Flash. Для обложек и рекламных макетов.",
     unitLabel: "изображение",
-    billing: { kind: "per_item", usd: 0.05, rub: 10, itemLabel: "картинка" },
+    billing: {
+      kind: "per_item",
+      usd: 0.05,
+      rub: 10,
+      itemLabel: "картинка 1K",
+      variants: [
+        { id: "1k", label: "1K", usd: 0.05, rub: 10, detail: "1024²" },
+        { id: "2k", label: "2K", usd: 0.05, rub: 10, detail: "2048², та же ставка" },
+        { id: "4k", label: "4K", usd: 0.09, rub: 18, detail: "4096²" },
+      ],
+    },
     typical: typicalFromRub(10, "1 картинка"),
     costUsd: 0.05,
     retailRub: 10,
@@ -281,6 +332,11 @@ export const MODELS: Model[] = [
       usd: 0.053,
       rub: 11,
       itemLabel: "1024² medium",
+      variants: [
+        { id: "1k", label: "1K", usd: 0.053, rub: 11, detail: "1024² medium" },
+        { id: "1536", label: "1536", usd: 0.08, rub: 16, detail: "1024×1536 / 1536×1024, оценка" },
+        { id: "2k", label: "2K", usd: 0.12, rub: 25, detail: "2048², оценка" },
+      ],
     },
     typical: typicalFromRub(11, "1 картинка medium"),
     costUsd: 0.053,
@@ -299,7 +355,17 @@ export const MODELS: Model[] = [
     analogWhy: "Дорогой слот OpenAI-картинки. High всегда стоил как 15–20 дешёвых генераций.",
     blurb: "Максимальное следование ТЗ и читаемый текст. Имеет смысл на обложках и упаковке, не на потоке.",
     unitLabel: "изображение",
-    billing: { kind: "per_item", usd: 0.21, rub: 43, itemLabel: "1024² high" },
+    billing: {
+      kind: "per_item",
+      usd: 0.21,
+      rub: 43,
+      itemLabel: "1024² high",
+      variants: [
+        { id: "1k", label: "1K", usd: 0.21, rub: 43, detail: "1024² high" },
+        { id: "1536", label: "1536", usd: 0.32, rub: 66, detail: "1024×1536 / 1536×1024, оценка" },
+        { id: "2k", label: "2K", usd: 0.42, rub: 86, detail: "2048², оценка" },
+      ],
+    },
     typical: typicalFromRub(43, "1 картинка high"),
     costUsd: 0.21,
     retailRub: 43,
@@ -322,6 +388,7 @@ export const MODELS: Model[] = [
     billing: {
       kind: "per_second",
       variants: [
+        { id: "480p", label: "480p", usdPerSec: 0.0135, rubPerSec: 4.5 },
         { id: "720p", label: "720p", usdPerSec: 0.0336, rubPerSec: 11 },
       ],
       durations: [4, 5, 6, 8, 10, 12, 15],
@@ -706,6 +773,9 @@ export function quoteModel(model: Model, quantity: number, variantId?: string): 
     const rub = quantity * billing.rub;
     return { rub, tokens: tokensFromRub(rub), label: `${quantity} трек.` };
   }
-  const rub = quantity * billing.rub;
-  return { rub, tokens: tokensFromRub(rub), label: `${quantity} × ${billing.itemLabel}` };
+  const variant = billing.variants?.find((item) => item.id === variantId);
+  const unitRub = variant?.rub ?? billing.rub;
+  const unitLabel = variant ? `${billing.itemLabel} · ${variant.label}` : billing.itemLabel;
+  const rub = quantity * unitRub;
+  return { rub, tokens: tokensFromRub(rub), label: `${quantity} × ${unitLabel}` };
 }

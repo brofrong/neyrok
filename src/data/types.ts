@@ -19,6 +19,8 @@ export type Billing =
       usd: number;
       rub: number;
       itemLabel: string;
+      /** Resolution / quality ladder. Default row uses `usd` / `rub`. */
+      variants?: { id: string; label: string; usd: number; rub: number; detail?: string }[];
     }
   | {
       kind: "per_1k_chars";

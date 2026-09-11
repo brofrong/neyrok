@@ -18,9 +18,19 @@ import { PLANS, TOKEN_RUB, formatRub } from "@/lib/pricing";
 
 export function QuoteCalculator({ model }: { model: Model }) {
   const billing = model.billing;
-  const [variantId, setVariantId] = useState(
-    billing.kind === "per_second" ? billing.variants[0].id : undefined,
-  );
+  const [variantId, setVariantId] = useState(() => {
+    if (billing.kind === "per_second") {
+      return (
+        billing.variants.find((item) => /720p/.test(item.id) && !/silent/.test(item.id))?.id ??
+        billing.variants.find((item) => /720p/.test(item.id))?.id ??
+        billing.variants[0].id
+      );
+    }
+    if (billing.kind === "per_item") {
+      return billing.variants?.find((item) => item.id === "1k")?.id ?? billing.variants?.[0]?.id;
+    }
+    return undefined;
+  });
   const [qty, setQty] = useState(() => {
     if (billing.kind === "per_second") return billing.durations[1] ?? billing.durations[0];
     if (billing.kind === "per_1k_tokens") return 1500;
@@ -110,6 +120,29 @@ export function QuoteCalculator({ model }: { model: Model }) {
         {billing.kind === "per_minute" ? (
           <Field label={`Минуты: ${qty}`}>
             <Slider min={1} max={10} step={1} value={[qty]} onValueChange={(v) => setQty(Array.isArray(v) ? (v[0] ?? qty) : v)} />
+          </Field>
+        ) : null}
+
+        {billing.kind === "per_item" && billing.variants && billing.variants.length > 1 ? (
+          <Field label="Разрешение">
+            <Select
+              value={variantId}
+              onValueChange={(value) => {
+                if (value) setVariantId(value);
+              }}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {billing.variants.map((variant) => (
+                  <SelectItem key={variant.id} value={variant.id}>
+                    {variant.label}
+                    {variant.detail ? ` · ${variant.detail}` : ""} · {variant.rub} ₽
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
         ) : null}
 
