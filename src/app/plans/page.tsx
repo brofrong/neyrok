@@ -8,7 +8,7 @@ export default function PlansPage() {
   const examples = [
     MODELS.find((m) => m.id === "flux-2-pro")!,
     MODELS.find((m) => m.id === "suno")!,
-    MODELS.find((m) => m.id === "kling-3-0-std")!,
+    MODELS.find((m) => m.id === "seedance-2-0-mini")!,
     MODELS.find((m) => m.id === "veo-3-1")!,
   ];
 
@@ -58,8 +58,8 @@ export default function PlansPage() {
       </div>
 
       <p className="mt-8 text-sm text-muted-foreground">
-        Примеры: Flux 2 Pro — 2 токена за картинку, Suno — 5 токенов за трек, Kling 3.0 Standard —
-        около 67 токенов за 5 секунд, Veo 3.1 — до 400+ токенов за 8 секунд с аудио.
+        Примеры: Flux 2 Pro — 2 токена за картинку, Suno — 5 токенов за трек, Seedance 2.0 Mini —
+        22 токена за 5 секунд, Veo 3.1 — до 400+ токенов за 8 секунд с аудио.
       </p>
     </div>
   );

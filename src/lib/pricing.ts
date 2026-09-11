@@ -28,6 +28,13 @@ export function formatRub(value: number): string {
   return `${text} ₽`;
 }
 
+export function formatRubPrecise(value: number): string {
+  if (value <= 0) return "0 ₽";
+  if (value < 0.01) return `${value.toFixed(3).replace(".", ",")} ₽`;
+  if (value < 1) return `${value.toFixed(2).replace(".", ",")} ₽`;
+  return formatRub(value);
+}
+
 export function formatUsd(value: number): string {
   if (value === 0) return "$0";
   if (value < 0.01) return `$${value.toPrecision(2)}`;
@@ -68,6 +75,6 @@ export const PLANS = [
     name: "Максимум",
     priceRub: 4990,
     tokens: 2000,
-    hint: "Студия: Veo, Kling, музыка, текст",
+    hint: "Студия: Veo, Seedance, музыка, текст",
   },
 ] as const;

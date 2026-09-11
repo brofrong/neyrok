@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/table";
 import { CATEGORIES, MODELS } from "@/data/models";
 import type { Category } from "@/data/types";
-import { USD_RUB, formatRub, formatUsd, marginPct, tokensFromRub } from "@/lib/pricing";
+import { USD_RUB, formatRub, formatRubPrecise, formatUsd, marginPct, tokensFromRub } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 const CAT_LABEL: Record<Category, string> = {
@@ -141,7 +141,7 @@ export function RaschetTable() {
                     </TableCell>
                     <TableCell>{model.unitLabel}</TableCell>
                     <TableCell className="text-right tabular-nums">{formatUsd(model.costUsd)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatRub(costRub)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatRubPrecise(costRub)}</TableCell>
                     <TableCell className="text-right tabular-nums text-primary">
                       {formatRub(model.retailRub)}
                     </TableCell>

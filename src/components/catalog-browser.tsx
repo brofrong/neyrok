@@ -60,7 +60,7 @@ export function CatalogBrowser() {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Найти модель, аналог или задачу — Kling, озвучка, DALL·E…"
+          placeholder="Найти модель, аналог или задачу — Veo, озвучка, DALL·E…"
           className="h-11 text-base"
         />
         <div className="flex flex-wrap gap-2">

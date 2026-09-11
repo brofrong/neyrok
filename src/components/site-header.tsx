@@ -17,6 +17,7 @@ const NAV = [
   { href: "/", label: "Витрина" },
   { href: "/catalog", label: "Каталог" },
   { href: "/raschet", label: "Расчёт" },
+  { href: "/pasha", label: "Паша" },
   { href: "/plans", label: "Тарифы" },
 ];
 

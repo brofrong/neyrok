@@ -15,7 +15,7 @@ const ICONS = {
 };
 
 const HIGHLIGHTS = [
-  "kling-3-0-std",
+  "seedance-2-0-mini",
   "veo-3-1-lite",
   "suno",
   "flux-2-pro",
@@ -38,8 +38,8 @@ export default function HomePage() {
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
               Старый расчёт GPTM / Т2 держал видео, голос, картинки и чаты в понятных корзинах.
-              Мы подобрали актуальные модели: Kling 3.0 вместо Kling 1.6, Veo 3.1 вместо Veo 2,
-              Suno и Eleven v3 вместо прошлогоднего аудио.
+              Мы подобрали актуальные модели: Seedance и Veo 3.1 вместо Kling и Veo 2,
+              Flux 2 и Nano Banana вместо старых картинок, Suno и MiniMax — музыка.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/catalog" className={cn(buttonVariants({ size: "lg" }))}>
