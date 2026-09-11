@@ -10,11 +10,10 @@ export default function PashaPage() {
         По каждой нейронке: категория, что считается одним запросом и себестоимость этого запроса в рублях.
       </p>
 
-      <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Hint title="Текст" text={`1 запрос = ${PASHA_USAGE.textIn} вход + ${PASHA_USAGE.textOut} выход`} />
         <Hint title="Картинка" text="1 генерация = 1 запрос" />
         <Hint title="Видео" text={`${PASHA_USAGE.videoSeconds} секунд ролика`} />
-        <Hint title="Голос" text={`${PASHA_USAGE.sttSeconds} сек распознать или озвучить`} />
         <Hint title="Музыка" text="1,5 минуты или 1 готовый трек" />
       </dl>
 

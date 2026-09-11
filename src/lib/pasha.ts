@@ -1,5 +1,5 @@
 import { MODELS } from "@/data/models";
-import type { Model } from "@/data/types";
+import type { Category, Model } from "@/data/types";
 import { USD_RUB } from "@/lib/pricing";
 
 /** Typical one-shot request used to compare models on the Pasha tab. */
@@ -7,18 +7,17 @@ export const PASHA_USAGE = {
   textIn: 1500,
   textOut: 800,
   videoSeconds: 5,
-  sttSeconds: 30,
-  ttsChars: 400,
   musicMinutes: 1.5,
 } as const;
 
-export const CAT_LABEL = {
+export type PashaCategory = Exclude<Category, "audio">;
+
+export const CAT_LABEL: Record<PashaCategory, string> = {
   text: "Текст",
   image: "Картинки",
   video: "Видео",
-  audio: "Голос",
   music: "Музыка",
-} as const;
+};
 
 function videoVariant(model: Model) {
   const billing = model.billing;
@@ -33,14 +32,14 @@ function videoVariant(model: Model) {
 }
 
 export type PashaQuote = {
-  model: Model;
+  model: Model & { category: PashaCategory };
   request: string;
   volume: string;
   costUsd: number;
   costRub: number;
 };
 
-export function pashaQuote(model: Model): PashaQuote {
+export function pashaQuote(model: Model & { category: PashaCategory }): PashaQuote {
   const billing = model.billing;
 
   if (billing.kind === "per_1k_tokens") {
@@ -89,33 +88,15 @@ export function pashaQuote(model: Model): PashaQuote {
     });
   }
 
-  if (billing.kind === "per_minute") {
-    const minutes = PASHA_USAGE.sttSeconds / 60;
-    return finish(model, {
-      request: `распознать ${PASHA_USAGE.sttSeconds} сек`,
-      volume: `${PASHA_USAGE.sttSeconds} сек речи`,
-      costUsd: billing.usd * minutes,
-    });
-  }
-
-  if (billing.kind === "per_1k_chars") {
-    const chars = PASHA_USAGE.ttsChars;
-    return finish(model, {
-      request: `озвучка ${PASHA_USAGE.sttSeconds} сек`,
-      volume: `${chars} знаков ≈ ${PASHA_USAGE.sttSeconds} сек речи`,
-      costUsd: (chars / 1000) * billing.usd,
-    });
-  }
-
   return finish(model, {
-    request: model.id === "gpt-audio-mini" ? "голосовой ответ ~30 сек" : "1 генерация",
+    request: "1 генерация",
     volume: billing.kind === "per_item" ? billing.itemLabel : "1 запрос",
     costUsd: model.costUsd,
   });
 }
 
 function finish(
-  model: Model,
+  model: Model & { category: PashaCategory },
   part: { request: string; volume: string; costUsd: number },
 ): PashaQuote {
   return {
@@ -128,5 +109,8 @@ function finish(
 }
 
 export function pashaQuotes(): PashaQuote[] {
-  return MODELS.map(pashaQuote);
+  return MODELS.filter(
+    (model): model is Model & { category: PashaCategory } =>
+      model.category !== "audio" && model.id !== "suno",
+  ).map(pashaQuote);
 }

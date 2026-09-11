@@ -13,14 +13,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CATEGORIES } from "@/data/models";
-import type { Category } from "@/data/types";
-import { CAT_LABEL, pashaQuotes } from "@/lib/pasha";
+import { CAT_LABEL, pashaQuotes, type PashaCategory } from "@/lib/pasha";
 import { formatRubPrecise } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
+const PASHA_CATEGORIES = CATEGORIES.filter((item) => item.id !== "audio");
+
 export function PashaTable() {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<Category | "all">("all");
+  const [category, setCategory] = useState<PashaCategory | "all">("all");
   const quotes = useMemo(() => pashaQuotes(), []);
 
   const rows = useMemo(() => {
@@ -72,11 +73,11 @@ export function PashaTable() {
           <Chip active={category === "all"} onClick={() => setCategory("all")}>
             Все
           </Chip>
-          {CATEGORIES.map((item) => (
+          {PASHA_CATEGORIES.map((item) => (
             <Chip
               key={item.id}
               active={category === item.id}
-              onClick={() => setCategory(item.id)}
+              onClick={() => setCategory(item.id as PashaCategory)}
             >
               {item.title}
             </Chip>
