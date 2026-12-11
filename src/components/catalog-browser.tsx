@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ModelCard } from "@/components/model-card";
 import { Input } from "@/components/ui/input";
@@ -30,9 +30,13 @@ export function CatalogBrowser() {
   const [category, setCategory] = useState<Category | "all">(categoryFromUrl);
   const [tier, setTier] = useState<Tier | "all">("all");
 
-  useEffect(() => {
+  // Follow back/forward and external links: adopt the URL's category when it changes
+  // (React's "adjust state when a prop changes" pattern, no effect needed).
+  const [prevCategoryFromUrl, setPrevCategoryFromUrl] = useState(categoryFromUrl);
+  if (prevCategoryFromUrl !== categoryFromUrl) {
+    setPrevCategoryFromUrl(categoryFromUrl);
     setCategory(categoryFromUrl);
-  }, [categoryFromUrl]);
+  }
 
   function selectCategory(next: Category | "all") {
     setCategory(next);
